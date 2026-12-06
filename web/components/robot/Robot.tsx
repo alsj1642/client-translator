@@ -3,7 +3,7 @@
 // - 로봇 코드(robot-character.js)와 Three.js는 무거워서, 글자·버튼이 먼저 뜨고 로봇은 그다음에 불러와요.
 // - 로봇을 못 불러오면(오래된 기기, 3D 꺼짐 등) 로봇 자리만 비고 나머지 화면은 그대로예요. (기존과 같음)
 // - 화면마다 쓰는 설정은 아래 PRESETS에 모아뒀어요. (기존 hero.js, buddy.js, vent.js와 같은 값)
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { RobotExpression, RobotHandle, RobotOptions } from "./robot-character";
 
 export type { RobotExpression, RobotHandle } from "./robot-character";
@@ -44,7 +44,14 @@ const Robot = forwardRef<RobotHandle | null, Props>(function Robot(
   const faceRef = useRef(expression);
   faceRef.current = expression;
 
-  useImperativeHandle(ref, () => robotRef.current as RobotHandle, []);
+  // 바깥 화면에 로봇을 넘겨주기 (로봇은 늦게 만들어지므로, 다 만들어진 순간에 넘겨줌)
+  const outer = useRef(ref);
+  outer.current = ref;
+  const share = (robot: RobotHandle | null) => {
+    const r = outer.current;
+    if (typeof r === "function") r(robot);
+    else if (r) r.current = robot;
+  };
 
   useEffect(() => {
     let removed = false;
@@ -58,6 +65,7 @@ const Robot = forwardRef<RobotHandle | null, Props>(function Robot(
         const robot = createRobot(slot, { ...PRESETS[p], ...o });
         robotRef.current = robot;
         robot.setExpression(faceRef.current);
+        share(robot);
         ready?.(robot);
       } catch (err) {
         console.warn("로봇을 불러오지 못했어요.", err);
@@ -68,6 +76,7 @@ const Robot = forwardRef<RobotHandle | null, Props>(function Robot(
       removed = true;
       robotRef.current?.dispose();
       robotRef.current = null;
+      share(null);
     };
   }, []);
 
