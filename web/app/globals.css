@@ -64,6 +64,9 @@
   --fs-capsule: 14px;
   --fs-small: 13px; /* 작은 안내 */
 
+  /* 첫 화면 아래에 커지는 박스가 걸쳐 보이는 높이 (Landing.tsx의 PEEK와 같게) */
+  --peek: 120px;
+
   --pixel: "Mona12 Text KR", "Mona12 Color Emoji", "Mona12", sans-serif;
 }
 
@@ -81,6 +84,10 @@ body {
   font-family: var(--pixel);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
+}
+/* 화면 폭을 꽉 채우는 요소(100vw)가 스크롤바만큼 가로로 넘치지 않게 */
+body {
+  overflow-x: clip;
 }
 /* 한글은 낱말 단위로 줄바꿈, 줄 끝이 들쭉날쭉하지 않게 */
 p,
