@@ -3,6 +3,7 @@
 // (탭을 오가도 적던 글이나 결과가 사라지지 않게).
 import { useState } from "react";
 import TranslateTab from "./translate/TranslateTab";
+import VentTab from "./vent/VentTab";
 import styles from "./app-tabs.module.css";
 
 const TABS = [
@@ -11,7 +12,7 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
-export default function AppTabs({ vent }: { vent?: React.ReactNode }) {
+export default function AppTabs() {
   const [tab, setTab] = useState<TabId>("translate");
 
   // 키보드 ←/→로 탭 옮기기
@@ -45,7 +46,7 @@ export default function AppTabs({ vent }: { vent?: React.ReactNode }) {
         <TranslateTab active={tab === "translate"} />
       </div>
       <div id="panel-vent" role="tabpanel" aria-labelledby="tab-vent" hidden={tab !== "vent"} className={styles.panel}>
-        {vent ?? <p className="caption">하소연 탭은 다음 단계에서 옮겨요.</p>}
+        <VentTab />
       </div>
     </>
   );
