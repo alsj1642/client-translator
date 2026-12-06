@@ -1,0 +1,7 @@
+/* 탭 아래 화면 (탭과 내용 사이 2.2rem, 기존과 같음) */
+.panel {
+  padding-top: 2.2rem;
+}
+.panel[hidden] {
+  display: none;
+}

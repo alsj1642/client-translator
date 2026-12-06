@@ -1,0 +1,252 @@
+/* 번역 탭 배치. 값은 기존 styles.css와 같아요. 공통 모양(버튼·종이·말풍선)은 globals.css */
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* 클라이언트 말투가 옆으로 천천히 흐르는 형광 띠 (45초에 한 바퀴) */
+.ticker {
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  padding: 9px 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--neon);
+}
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  animation: ticker-flow 45s linear infinite;
+}
+.tickerItem {
+  display: flex;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+}
+.tickerEmoji {
+  margin: 0 1.1em; /* 말투 사이사이에 맥락에 맞는 이모지 */
+}
+@keyframes ticker-flow {
+  to {
+    transform: translateX(-50%); /* 같은 내용을 두 번 이어 붙여서 절반만큼 가면 처음과 같아 보임 */
+  }
+}
+
+/* 입력 칸 제목: 큼직한 픽셀 글자 */
+.title {
+  margin-bottom: -0.6rem; /* 제목과 종이 사이 0.4rem */
+  font-size: var(--fs-title);
+  line-height: 1.2;
+}
+
+/* 입력 칸 = 종이 메모 */
+.memo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1.1rem 1.5rem 1.4rem;
+}
+.memoHead p {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: 1.6;
+}
+.memoInput {
+  display: block;
+  width: 100%;
+  height: 160px;
+  padding: 0.6rem 0;
+  border: none;
+  background: transparent;
+  font-size: var(--fs-input);
+  line-height: 1.6;
+  resize: none; /* 크기 조절 손잡이가 접힌 모서리 위에 겹치지 않게 */
+}
+.memoInput:focus-visible {
+  outline: none; /* 종이 전체에 선 그림자가 생겨서 쓰는 중인 게 보여요 */
+}
+.memoInput::placeholder {
+  color: var(--faint);
+}
+
+/* 개인정보 안내 + '번역하기' (3:1 칸) */
+.actions {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.privacy {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lock {
+  font-size: 15px;
+}
+.go {
+  width: 100%;
+}
+/* 작은 로봇이 버튼에 앉아 있을 때: 로봇 자리만큼 글자를 오른쪽으로 */
+.go[data-buddy] span {
+  padding-left: 84px;
+}
+
+/* 번역 중 */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-body);
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--fill);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 안내·오류 상자: 흰 바탕 + 검은 선 */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 16px;
+  background: var(--white);
+}
+.alert p {
+  margin: 0;
+  line-height: 1.6;
+}
+.alert :global(.icon) {
+  margin-top: 2px;
+}
+
+/* ---------- 번역 결과: 타자 친 종이 4장을 위에서부터 차례로 ---------- */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 30px; /* 종이 사이를 띄워서 항목끼리 구분되게 */
+  margin-top: 1.2rem;
+}
+.resultTitle {
+  margin: 0 0 -6px;
+  font-size: var(--fs-card-title);
+  font-weight: 400;
+}
+.talk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 -14px; /* 제목과 로봇 사이 40px, 로봇 바닥 그림자가 종이에 닿지 않게 */
+}
+.robotSpot {
+  flex: 0 0 132px;
+  height: 132px;
+}
+.summary {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.card {
+  padding: 1.5rem 1.8rem 1.6rem;
+}
+.result .card + .card,
+.result .card {
+  margin: 0;
+}
+.cardTitle {
+  margin: 0 0 0.8rem;
+  font-size: var(--fs-card-title);
+  font-weight: 400;
+}
+.cardTitle :global(.icon) {
+  vertical-align: -3px;
+}
+.cardBody {
+  line-height: 1.7;
+}
+.cardBody p {
+  margin: 0 0 0.6rem;
+}
+.cardBody ul,
+.cardBody ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.none {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sub);
+}
+
+/* 회신 초안 복사 상자: 옅은 회색 + 검은 선, 오른쪽 위 복사 버튼 */
+.reply {
+  position: relative;
+  margin-bottom: 0.4rem;
+}
+.reply pre {
+  margin: 0;
+  padding: 1rem 3.2rem 1rem 1.2rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-code);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  /* 버튼이 화면 폭만큼 넓어서, 로봇 + '번역하기'가 한 묶음으로 버튼 가운데쯤 오게.
+     또 버튼 위로 튀어나온 로봇이 위의 개인정보 안내 글을 가리지 않게 버튼을 아래로 띄움 */
+  .actions {
+    grid-template-columns: 1fr;
+  }
+  .go {
+    margin-top: 64px;
+  }
+  .go[data-buddy] span {
+    padding-left: 80px;
+  }
+  .robotSpot {
+    flex-basis: 84px;
+    height: 110px;
+  }
+  .card {
+    padding: 1.2rem 1.2rem 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickerTrack {
+    animation: none;
+  }
+}

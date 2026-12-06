@@ -1,4 +1,11 @@
-// 임시 첫 화면: 2단계부터 실제 화면(소개 영역, 번역 탭, 하소연 탭)으로 바꿉니다.
+// 첫 화면: 소개 영역 + 스크롤하면 커지는 박스 + 번역/하소연 탭
+import AppTabs from "@/components/AppTabs";
+import Landing from "@/components/landing/Landing";
+
 export default function Home() {
-  return <main style={{ padding: 40 }}>눈치봇👀 Next.js 버전 준비 중이에요.</main>;
+  return (
+    <Landing>
+      <AppTabs />
+    </Landing>
+  );
 }
