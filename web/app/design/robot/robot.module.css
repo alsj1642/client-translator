@@ -1,0 +1,69 @@
+/* 로봇 표정 시험 페이지 전용 배치 (확인용 임시) */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+.brand {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.section {
+  margin-top: 48px;
+}
+.label {
+  margin: 0 0 16px;
+  font-size: var(--fs-label);
+  font-weight: 400;
+  color: var(--sub);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+}
+.cell {
+  margin: 0;
+  padding: 12px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cell figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.faceName {
+  font-size: var(--fs-body);
+}
+.robot {
+  width: 200px;
+  height: 200px;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center; /* 로봇은 옮기기(draggable)에 CSS translate를 쓰므로 가운데 정렬은 부모가 해요 */
+  height: min(480px, 70vw);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-box);
+  background: var(--white);
+  overflow: hidden;
+}
+.heroRobot {
+  width: min(420px, 62vw);
+  height: min(420px, 62vw);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.on {
+  background: var(--neon);
+}
