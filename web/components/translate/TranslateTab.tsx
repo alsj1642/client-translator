@@ -22,7 +22,7 @@ export default function TranslateTab({ active }: { active: boolean }) {
   const [status, setStatus] = useState<TranslateStatus>("idle");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<{ text: string; kind: "warning" | "error" } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "done" | "blocked">("idle");
   const [buddyReady, setBuddyReady] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -38,7 +38,7 @@ export default function TranslateTab({ active }: { active: boolean }) {
   const translate = async () => {
     setResult(null);
     setError(null);
-    setCopied(false);
+    setCopied("idle");
     // 1) 입력이 비어 있으면 AI를 부르지 않고 안내만
     if (!feedback.trim()) {
       setError({ text: EMPTY_INPUT_MESSAGE, kind: "warning" });
@@ -74,14 +74,28 @@ export default function TranslateTab({ active }: { active: boolean }) {
     window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
   }, [result]);
 
+  // 회신 초안 복사: 기본 방법이 막힌 브라우저(앱 안 브라우저 등)는 옛날 방식으로 한 번 더, 그래도 안 되면 직접 복사 안내
   const copyReply = async (text: string) => {
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      ok = true;
     } catch {
-      /* 복사가 막힌 브라우저면 직접 드래그해서 복사할 수 있어요 */
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      area.remove();
     }
+    setCopied(ok ? "done" : "blocked");
+    if (ok) setTimeout(() => setCopied("idle"), 2000);
   };
 
   const loading = status === "loading";
@@ -207,13 +221,19 @@ export default function TranslateTab({ active }: { active: boolean }) {
                           type="button"
                           className={styles.copy}
                           onClick={() => copyReply(body)}
-                          aria-label={copied ? "복사했어요" : "회신 초안 복사"}
-                          title={copied ? "복사했어요" : "복사"}
+                          aria-label={copied === "done" ? "복사했어요" : "회신 초안 복사"}
+                          title={copied === "done" ? "복사했어요" : "복사"}
                         >
-                          <span className="icon" aria-hidden="true">{copied ? "check_circle" : "content_copy"}</span>
+                          <span className="icon" aria-hidden="true">{copied === "done" ? "check_circle" : "content_copy"}</span>
                         </button>
                       </div>
-                      <p className="caption">{copied ? "복사했어요. 메일이나 메신저에 붙여넣으세요." : "오른쪽 위 아이콘을 누르면 복사돼요."}</p>
+                      <p className="caption" aria-live="polite">
+                        {copied === "done"
+                          ? "복사했어요. 메일이나 메신저에 붙여넣으세요."
+                          : copied === "blocked"
+                            ? "이 브라우저는 자동 복사를 막고 있어요. 글을 드래그해서 복사해주세요."
+                            : "오른쪽 위 아이콘을 누르면 복사돼요."}
+                      </p>
                     </>
                   ) : (
                     <SimpleMarkdown text={body} />
