@@ -1,9 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+// 링크를 메신저·SNS에 붙였을 때 보이는 제목·설명·이미지 (이미지는 app/opengraph-image.png)
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "눈치봇 · 클라이언트 피드백 번역",
-  description: "클라이언트의 모호한 피드백, 눈치껏 번역해드려요.",
+  description: "클라이언트의 모호한 피드백, 눈치껏 번역해드려요. 해석·충돌하는 요구·되물을 질문·회신 초안까지.",
+  openGraph: {
+    title: "눈치봇 · 클라이언트 피드백 번역",
+    description: "클라이언트의 모호한 피드백, 눈치껏 번역해드려요.",
+    type: "website",
+    locale: "ko_KR",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

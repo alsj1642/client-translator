@@ -121,6 +121,19 @@ export default function Landing({ children }: { children: React.ReactNode }) {
     const hero = heroRef.current;
     if (!hero) return;
     window.scrollTo({ top: hero.offsetHeight - PEEK, behavior: reduceMotion() ? "instant" : "smooth" });
+    // 다 내려가면 키보드 초점을 탭 화면 첫 칸(고른 탭)으로 옮겨줌 (키보드·화면 낭독기 사용자가 길을 잃지 않게)
+    let moved = false;
+    const focusContent = () => {
+      if (moved) return;
+      moved = true;
+      window.removeEventListener("scrollend", focusContent);
+      requestAnimationFrame(() => {
+        const first = contentRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], button, textarea');
+        first?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener("scrollend", focusContent);
+    window.setTimeout(focusContent, reduceMotion() ? 50 : 1200); // scrollend를 모르는 브라우저용
   };
 
   return (
