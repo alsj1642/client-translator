@@ -1,7 +1,7 @@
 # 눈치봇 디자인 가이드
 
 눈치봇의 화면을 고치거나 새 화면을 만들 때 기준으로 삼는 문서예요.
-값은 실제 코드(`styles.css`, `hero/`, `buddy/`, `vent/`)에서 쓰는 값 그대로예요. 코드를 바꾸면 이 문서도 같이 고쳐주세요.
+값은 실제 코드에서 쓰는 값 그대로예요. 지금 서비스(Next.js)는 `web/app/globals.css`와 `web/components/`에, 이전 버전(Streamlit)은 `styles.css`, `hero/`, `buddy/`, `vent/`에 같은 값이 들어 있어요. 코드를 바꾸면 이 문서도 같이 고쳐주세요. 파일 위치는 13번 표를 보세요.
 
 ---
 
@@ -46,7 +46,7 @@
 
 ## 3. 글꼴
 
-- **Mona12** (픽셀 글꼴, SIL OFL, jsDelivr `MonadABXY/mona-font@2026.10.09`)
+- **Mona12** (픽셀 글꼴, SIL OFL, `MonadABXY/mona-font@2026.10.09`. Next.js 버전은 사이트에 직접 실음: `web/public/fonts/`, 이전 버전은 jsDelivr에서 받음)
   - 한글 `Mona12 Text KR`, 이모지 `Mona12 Color Emoji`, 영문 `Mona12`
   - 굵기는 기본 **400**. 굵게(700)는 맨 위 서비스 이름 '눈치봇👀'에만.
   - 소개 영역 아래 화면 전체에 적용해요 (Material 아이콘만 제외).
@@ -225,7 +225,8 @@
 - 애니메이션 줄이기 설정을 따라요.
 - 키보드로 이동할 때 초점 표시(검은 2px 테두리)를 보여줘요.
 - 장식(흐르는 띠, 쓰레기통, 큰 카피 줄 조각)은 화면 낭독기에서 숨기고, 큰 카피는 한 문장으로 읽히게 해요.
-- 아이콘은 Streamlit 화면에서 `:material/` 아이콘을 써요. 이모지는 메인 카피, 흐르는 띠, 파비콘(👀)처럼 픽셀 이모지 글꼴로 그리는 내용에만 써요.
+- 아이콘은 Material Symbols Rounded를 써요 (이전 버전은 Streamlit의 `:material/` 아이콘, Next.js 버전은 쓰는 이름만 Google Fonts에서 받음: `web/app/layout.tsx`의 `ICONS`). 이모지는 메인 카피, 흐르는 띠, 파비콘(👀)처럼 픽셀 이모지 글꼴로 그리는 내용에만 써요.
+- 아이콘에는 화면 낭독기용 숨김(`aria-hidden`)을 붙이고, 아이콘만 있는 버튼(회신 복사)에는 이름(`aria-label`)을 붙여요.
 
 ---
 
@@ -241,12 +242,13 @@
 
 ## 13. 파일 위치
 
-| 무엇 | 파일 |
-|---|---|
-| 색·글꼴·버튼·종이·결과 등 화면 대부분 | `styles.css` |
-| 테마 기본색 | `.streamlit/config.toml` (BOM 없는 UTF-8) |
-| 메인 | `hero/hero.html`, `hero.css`, `hero.js` |
-| 3D 로봇 | `hero/robot-character.js` (원본은 robot-character 프로젝트의 `for-service/robot-character.js`) |
-| 번역 화면 로봇, 결과로 스크롤 | `buddy/buddy.js` |
-| 하소연 | `vent/vent.html`, `vent.css`, `vent.js` |
-| 문구 (흐르는 띠, 예시 피드백, 요약, 하소연 고정 문구) | `app.py` |
+| 무엇 | 지금 (Next.js, `web/`) | 이전 (Streamlit) |
+|---|---|---|
+| 색·글꼴·선·버튼·종이·탭·캡슐·말풍선 (디자인 값) | `web/app/globals.css` (맨 위 `:root` 변수) | `styles.css`, `.streamlit/config.toml` |
+| 메인 + 스크롤하면 커지는 박스 | `web/components/landing/Landing.tsx`, `landing.module.css` | `hero/hero.html`, `hero.css`, `hero.js` |
+| 3D 로봇 | `web/components/robot/Robot.tsx` (화면별 설정 `PRESETS`) + 자동 복사본 `robot-character.js` | `hero/robot-character.js` (원본은 robot-character 프로젝트의 `for-service/robot-character.js`) |
+| 번역 화면, 버튼 위 로봇, 결과로 스크롤 | `web/components/translate/` | `app.py`, `styles.css`, `buddy/buddy.js` |
+| 하소연 | `web/components/vent/` (`vent-markup.ts`, `vent.css`, `vent-engine.js`) | `vent/vent.html`, `vent.css`, `vent.js` |
+| 문구 (흐르는 띠, 예시 피드백) | `web/lib/copy.ts` | `app.py` |
+| 문구 (하소연 고정 문구·안전 안내) | `web/lib/vent-rules.ts` | `app.py` |
+| 파비콘 👀 / 링크 미리보기 이미지 | `web/app/icon.svg` / `web/app/opengraph-image.png` | `st.set_page_config(page_icon="👀")` / 없음 |

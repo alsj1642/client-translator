@@ -1,15 +1,51 @@
 # 프로젝트 규칙: 눈치봇
 
-디자이너를 위한 Streamlit 앱. 클라이언트의 모호한 피드백을 AI(OpenAI API)로 해석해 결과 카드 4개로 보여준다.
+디자이너를 위한 웹 서비스. 클라이언트의 모호한 피드백을 AI(OpenAI API)로 해석해 결과 카드 4개로 보여준다.
 사용자는 개발 비전문가이므로, 설명은 쉬운 말로 단계별로 한다.
 
-## 구조
+**지금 서비스는 Next.js 버전(`web/` 폴더, Vercel 배포: https://client-translator-silk.vercel.app/)이다.**
+처음 만든 Streamlit 버전(`app.py`, `styles.css`, `hero/`, `buddy/`, `vent/`)은 참고용으로 남겨두고, 새 기능·수정은 `web/`에서 한다.
+(옮긴 이유: Streamlit 무료 배포는 12시간 방문이 없으면 잠들어서 포트폴리오 링크를 누른 사람이 'Zzzz' 화면을 먼저 볼 수 있었음)
+
+## 구조 (Next.js, `web/`)
+- `web/app/page.tsx` — 첫 화면. `web/app/layout.tsx` — 공통 틀(글꼴·아이콘·링크 미리보기). `web/app/globals.css` — 디자인 값과 공통 모양.
+- `web/app/api/translate/route.ts` — 번역 창구(서버). `web/app/api/vent/route.ts` — 하소연 한마디 창구(서버, '켜짐'일 때만 불림).
+- `web/components/landing/` — 소개 영역 + 스크롤하면 커지는 박스 (이전 `hero/` + `styles.css`의 스크롤 부분).
+- `web/components/translate/` — 번역 탭(`TranslateTab.tsx`), 버튼 위 작은 로봇(`Buddy.tsx`, 이전 `buddy/`), AI 답 글머리 그리기(`SimpleMarkdown.tsx`).
+- `web/components/vent/` — 하소연 탭. 화면 `vent-markup.ts`(이전 `vent.html` 그대로), 꾸밈 `vent.css`(그대로), 움직임·소리 `vent-engine.js`(이전 `vent.js`에서 파이썬 연결부만 `/api/vent` 호출로 바꿈).
+- `web/components/robot/Robot.tsx` — 3D 로봇 부품. 화면별 설정은 `PRESETS`(hero·buddy·vent). 로봇은 늦게 불러오고, 못 불러오면 자리만 빈다.
+- `web/components/AppTabs.tsx` — 번역/하소연 탭 (두 탭을 다 그려두고 안 보이는 쪽만 숨김, 키보드 ←/→).
+- `web/lib/config.ts` — 모델·프롬프트 파일·번역 최대 글자 수. `web/lib/ai.ts` — 키 읽기·프롬프트 읽기·OpenAI 호출(서버 전용).
+- `web/lib/translate.ts` — 카드 4장 나누기·요약 (이전 `split_sections`, `summarize`와 같은 규칙). `web/lib/vent-rules.ts` — 하소연 고정 문구·안전 단어(화면·서버 공통). `web/lib/vent.ts` — 한마디 만들기(서버). `web/lib/copy.ts` — 화면 문구(흐르는 띠, 랜덤 예시).
+- **자동 복사본 (직접 고치지 않는다)**: `web/prompts/`(원본 `prompts/`), `web/components/robot/robot-character.js`(원본 `hero/robot-character.js`). `web/scripts/sync-sources.mjs`가 `npm run dev`/`build` 때마다 원본에서 복사한다.
+- `web/tests/` — 실제 AI 답변 135개로 카드 나누기·요약이 파이썬과 같은지 확인 (`npm test`). 카드 나누기 규칙을 바꾸면 테스트도 같이 본다.
+- 라이브러리는 시험한 버전으로 고정한다 (`npm install --save-exact`). Next.js 16, React 19, three 0.186.1, openai(npm).
+
+### 이전 버전 파일 → 지금 파일
+| 이전 (Streamlit) | 지금 (Next.js) |
+|---|---|
+| `app.py` 맨 위 설정 | `web/lib/config.ts` |
+| `app.py`의 `ask_ai`, `load_api_key` | `web/lib/ai.ts` |
+| `app.py`의 `split_sections`, `summarize` | `web/lib/translate.ts` |
+| `app.py`의 하소연 단어 목록·`vent_reply` | `web/lib/vent-rules.ts`, `web/lib/vent.ts` |
+| `app.py`의 `TICKER_LINES`, `EXAMPLES` | `web/lib/copy.ts` |
+| `.streamlit/config.toml`, `styles.css` 공통 모양 | `web/app/globals.css` |
+| `hero/hero.*`, `styles.css`의 `.st-key-hero`·`stTabs` 스크롤 효과 | `web/components/landing/` |
+| `buddy/buddy.js`, `styles.css`의 입력·결과 부분 | `web/components/translate/` |
+| `vent/vent.*` | `web/components/vent/` |
+| `st.secrets` / `.env` | Vercel 환경변수 / `web/.env.local` |
+
+### 이전 버전 (참고용)
 - `app.py` — 앱 본체. 탭 구조: `번역`, `하소연`(`render_vent_tab`, 화면과 움직임은 `vent/` 폴더).
-- `prompts/vN.txt` — AI 지시문(system prompt). 버전별 파일로 관리.
-- `requirements.txt` — 라이브러리 목록 (streamlit, openai, python-dotenv).
+- `prompts/vN.txt` — AI 지시문(system prompt). 버전별 파일로 관리. **두 버전이 같이 쓰는 원본.**
+- `requirements.txt` — 라이브러리 목록 (streamlit, openai, python-dotenv). 측정 스크립트(`tests/`)도 이 환경을 쓴다.
 - `.env` — 실제 API 키 (git 제외). `.env.example` — 키 없는 공유용 예시.
 
 ## 디자인
+> 아래 화면 동작 설명(크기·시간 값·사용자 테스트 결과 등)은 두 버전 공통이다. 설명 속 `.st-key-…`, `styles.css`, `hero.js`, `buddy.js`, `vent.js` 같은 이름은 이전 버전 파일이고, 지금은 위 대응표의 `web/` 파일에 같은 값으로 옮겨져 있다. 디자인을 바꾸면 `web/` 쪽과 `DESIGN.md`를 고친다.
+> Next.js에서 달라진 점: 글꼴 Mona12는 사이트에 직접 실음(`web/public/fonts`, jsDelivr에서 받지 않음). Material 아이콘은 쓰는 이름만 Google Fonts에서 받음(`layout.tsx`의 `ICONS`, 새 아이콘을 쓰면 이름 추가). 아이콘 글꼴을 못 받아도 영어 이름이 화면을 밀지 않게 한 칸으로 고정. 파비콘은 `web/app/icon.svg`(👀), 링크 미리보기 이미지는 `web/app/opengraph-image.png`.
+> Next.js에서 달라진 동작: 번역 결과는 다음 번역을 누를 때까지 남아 있다(이전엔 입력을 고치면 사라짐). '번역하러 가기'를 키보드로 누르면 다 내려간 뒤 초점이 탭으로 옮겨간다. 회신 초안 복사는 기본 복사가 막힌 브라우저에서 예비 방법을 한 번 더 쓰고, 그래도 안 되면 직접 복사 안내. 하소연은 종이가 구겨지는 동안 `/api/vent`에 미리 묻고, 종이가 들어간 뒤 한마디를 보여준다(25초 넘으면 고정 문구).
+> CSS를 쓸 때: 같은 효과를 `-webkit-` 표기와 함께 두 번 적지 않는다 (빌드가 한쪽을 지울 수 있음. 표준 표기만 쓰면 필요한 표기를 알아서 붙여줌).
 - 레퍼런스: https://haoqi.design/ (첫 화면 마우스 효과, 글자 배치, 스크롤 효과의 느낌만 참고). 디자인 기준 문서는 `DESIGN.md`. 이 섹션보다 우선하고, 디자인을 바꾸면 `DESIGN.md`도 함께 고친다.
 - 소개 영역 아래 화면 레퍼런스: https://calendly.com/ (스크롤하면 박스가 커지는 효과만). 모양은 키치한 라인 일러스트 UI (검은 선, 형광 연두 버튼, 서류철 폴더).
 - 글자/버튼 기본색과 모서리는 `.streamlit/config.toml` 테마에서 정한다 (`[theme.light]` / `[theme.dark]` 둘 다 유지). 밝은/어두운 화면 모두 같은 색: 흰 바탕, 검은 글자·선 `#111111`. 카드 제목 색(blue/orange/green/violet)도 모두 검정.
@@ -59,7 +95,7 @@
   - 흐름: 1) 적기(로봇은 마우스를 따라봄) → 2) 던지면 글은 바로 지워지고, 뒤의 줄 종이는 숨긴 채 그 종이 한 장이 구겨져 공이 됨 (가장자리가 점점 울퉁불퉁해지고, 접힌 면 그늘과 구김 선이 진해지며 4단계로 작아짐. `CRUMPLE_STEPS`) → 3) 구겨진 종이 그대로 포물선을 그리며 날아가는 동안 쓰레기통 뚜껑이 열리고, 입구로 쏙 들어가면 뚜껑이 닫히며 쓰레기통이 살짝 흔들림. 빈 줄 종이가 다시 나타남 → 4) AI에 보내면 던지자마자 한마디 자리에 '생각 중' 표정 + '로봇이 생각 중…', 답이 오면(종이가 쓰레기통에 들어간 뒤) 고른 말투 표정(정중/팩폭)으로 한마디. 실패하면 '오류' 표정 + 짧은 안내. AI에 보내지 않으면 종이가 들어간 뒤 바로 한마디.
   - 효과음 (`vent.js`의 `SOUND`, 소리 파일 없이 Web Audio로 잡음·짧은 음을 섞어 만듦, 크기는 `VOLUME`): 구길 때 바스락, 날아갈 때 휙 + 뚜껑 딸깍, 들어갈 때 툭 + 딸깍 / 불태울 때 크게 화르륵(타는 동안 몇 번 더 일렁임) + 작은 타닥타닥 (화르륵이 주인공), 꺼질 때 치익, 새 쓰레기통 톡. 애니메이션 줄이기면 효과와 함께 소리도 없음.
   - 쓰레기통 불태우기 (`onBurn`): 불길(검은 선 + 주황 `#FF7A1A`·노랑 `#FFC93C`, 큰 불길 + 양옆 작은 불길이 각자 일렁임, 주황빛 열기)이 쓰레기통 앞에서 통째로 감싸고 쓰레기통이 까맣게 탐(1.4초) → 불이 꺼지며 쓰레기통이 주저앉아 재 더미가 되고 연기 두 줄기가 피어오름 → 재가 사라지고 새 쓰레기통이 위에서 톡 떨어짐. 그동안 버튼은 잠김. AI는 부르지 않음. 애니메이션 줄이기면 바로 새 쓰레기통.
-  - 로봇 한마디를 끄면 글을 어디에도 보내지 않고 고정 문구(`VENT_FIXED_REPLY`, "다 털었어요. 한결 가볍죠?")만 보여준다. 켠 경우에만 글(앞 300자)과 말투를 파이썬으로 보낸다(`setTriggerValue('throw')`). 파이썬은 `vent_reply()`로 AI를 한 번 부르고, 답을 `st.session_state.vent_reply`에 넣고 `st.rerun()`으로 부품에 돌려준다. 하소연 글은 저장하지 않는다.
+  - 로봇 한마디를 끄면 글을 어디에도 보내지 않고 고정 문구(`VENT_FIXED_REPLY`, "다 털었어요. 한결 가볍죠?")만 보여준다. 켠 경우에만 글(앞 300자)과 말투를 서버 쪽 창구 `/api/vent`로 보내고, 서버(`web/lib/vent.ts`)가 AI를 한 번 불러 한마디와 표정을 돌려준다. (이전 버전: 파이썬으로 `setTriggerValue('throw')` → `vent_reply()` → `st.rerun()`) 하소연 글은 저장하지 않는다.
   - 토큰 아끼기: 전용 짧은 프롬프트(`VENT_PROMPT_FILE`), 글은 앞 300자만(`VENT_MAX_CHARS`), 답은 최대 120토큰(`VENT_MAX_TOKENS`, `ask_ai`의 `max_tokens`), 대화 기록은 보내지 않음, 한마디를 '꺼짐'으로 하면 호출 0번.
   - 와이어프레임에는 '로봇 말투는 번역 탭의 선택을 따라요'라고 되어 있었지만 번역 탭에 말투 선택이 없어서, 말투 선택을 이 칸 안에 두었다.
 - 움직임은 컴퓨터의 "애니메이션 줄이기" 설정(prefers-reduced-motion)을 켜면 멈춰야 한다.
@@ -74,9 +110,10 @@
 - `config.toml`은 BOM 없는 UTF-8로 저장한다. BOM이 있으면 테마가 통째로 무시된다.
 
 ## 설정
-- 모델 이름은 `app.py` 맨 위 `MODEL_NAME` 변수 **한 곳에만** 적는다. 다른 곳에 모델 이름을 하드코딩하지 않는다.
-- 사용할 프롬프트 파일은 `app.py` 맨 위 `PROMPT_FILE` 변수로 지정한다. 하소연 탭 한마디용은 `VENT_PROMPT_FILE`(`prompts/vent_v6.txt`).
-  - 하소연 안전장치 (AI에게만 맡기지 않고 코드에서 먼저 확인. 단어 목록은 `app.py`에만 두고 `vent.js`에 data로 넘김):
+- 모델 이름은 `web/lib/config.ts`의 `MODEL_NAME` **한 곳에만** 적는다. 다른 곳에 모델 이름을 하드코딩하지 않는다. (이전 버전은 `app.py` 맨 위)
+- 사용할 프롬프트 파일은 `web/lib/config.ts`의 `PROMPT_FILE`(`v2_1.txt`)로 지정한다. 하소연 탭 한마디용은 `VENT_PROMPT_FILE`(`vent_v6.txt`). 파일은 맨 위 `prompts/`에 만들고 이름만 적는다.
+- 번역 칸은 최대 2,000자(`TRANSLATE_MAX_CHARS`). 공개 주소라 너무 긴 글로 크레딧이 새지 않게 화면과 서버 둘 다 막는다.
+  - 하소연 안전장치 (AI에게만 맡기지 않고 코드에서 먼저 확인. 단어 목록은 `web/lib/vent-rules.ts`에만 두고 화면과 서버가 같이 씀. 이전 버전은 `app.py`에 두고 `vent.js`에 data로 넘김):
     - 자해·죽음 신호(`VENT_CRISIS_WORDS`)가 있으면 켜짐/꺼짐과 상관없이 AI에 보내지 않고 바로 `VENT_CRISIS_REPLY`(자살예방상담전화 109 안내), 로봇은 평소 표정. 글 전체를 브라우저에서 검사하고 파이썬에서 한 번 더.
     - 힘듦이 심해 보이는 글(`VENT_DISTRESS_WORDS`: 번아웃, 잠도 못, 그만두고 싶 등)이면 고른 말투와 상관없이 '걱정' 말투로 AI에 보냄. '꺼짐'이면 `VENT_DISTRESS_REPLY`. 로봇은 평소 표정.
     - '짜증나 죽겠네', '목숨 걸고'처럼 흔한 표현은 걸리지 않게 단어를 고른다.
@@ -84,23 +121,23 @@
   - 하소연 말투: 눈치봇은 무조건 디자이너 편인 다정한 친구. '정중' = 토닥토닥 오구오구 달래주고 '오늘은 맛난 거 먹고 푹 쉬어요~' 같은 따뜻한 마무리, '팩폭' = 장난스럽고 화끈하게 그 요청이 황당하다고 대신 발끈해주는 편들기 (디자이너 탓·충고 금지), '걱정' = 앱이 자동으로 고르는 말투(힘듦이 심한 글). 항상: 반말 금지, 욕설·비속어를 따라 하지 않기, 클라이언트라는 사람을 깎아내리지 않기('미친' 같은 말은 상황에도 금지). 상담사·회사 말투 금지. 한두 문장, 50자 안팎. 모든 문장은 '~요' 체 ('!', '~'는 허용, '~습니다/~니다/~다' 금지).
 
 ## API 키 / 보안
-- 키 이름은 `OPENAI_API_KEY`. 배포 사이트의 `st.secrets`를 먼저 읽고, 없으면 내 컴퓨터의 `.env`를 읽는다 (python-dotenv).
-- `.streamlit/secrets.toml`은 `.gitignore`에 넣는다. `.streamlit/config.toml`은 올린다.
-- `requirements.txt`는 시험한 버전으로 `==` 고정한다.
-- **사용자에게 키 값을 채팅으로 요구하지 않는다.** 사용자가 직접 `.env`에 붙여넣는다.
-- `.env`는 반드시 `.gitignore`에 포함한다. `.env.example`에는 키 값을 넣지 않는다.
+- 키 이름은 `OPENAI_API_KEY`. 배포 사이트는 Vercel 환경변수(Settings → Environment Variables, 바꾸면 Redeploy), 내 컴퓨터는 `web/.env.local`. 키는 서버 쪽 코드(`web/lib/ai.ts`, `server-only`)에서만 읽고 화면 쪽으로 보내지 않는다.
+- 이전 버전: 배포 사이트의 `st.secrets`를 먼저 읽고, 없으면 내 컴퓨터의 `.env`를 읽는다 (python-dotenv). `.streamlit/secrets.toml`은 `.gitignore`에 넣고 `.streamlit/config.toml`은 올린다. `requirements.txt`는 시험한 버전으로 `==` 고정한다.
+- **사용자에게 키 값을 채팅으로 요구하지 않는다.** 사용자가 직접 Vercel이나 `.env.local`/`.env`에 붙여넣는다. 키가 보이는 화면을 사진으로 공유하지 않게 안내한다.
+- `.env`, `.env.local`은 반드시 `.gitignore`에 포함한다. `.env.example`에는 키 값을 넣지 않는다.
+- 배포: GitHub `main`에 올리면 Vercel이 자동으로 다시 배포한다(Root Directory `web`). 작업은 다른 가지(branch)에서 하고 합치기 요청(PR)으로 `main`에 넣는다. 다른 가지의 미리보기 주소는 Vercel에 로그인해야 열린다.
 - 오류 메시지에 키 값이나 예외 원문(`str(e)`)을 그대로 보여주지 않는다. 미리 정한 쉬운 안내 문구만 보여준다.
 
 ## 프롬프트
-- 프롬프트 내용을 코드 안에 섞어 쓰지 않는다. 반드시 `prompts/` 폴더의 파일에서 읽는다.
+- 프롬프트 내용을 코드 안에 섞어 쓰지 않는다. 반드시 `prompts/` 폴더의 파일에서 읽는다. (Next.js는 자동 복사본 `web/prompts/`에서 읽는다. 원본 `prompts/`만 고친다.)
 - 새 버전은 `prompts/v2.txt`처럼 새 파일로 만들고, `PROMPT_FILE`만 바꿔서 비교한다. 기존 버전 파일은 수정하지 않는다.
 - 결과 카드 분리는 프롬프트의 [출력 형식] 제목(`1. 해석`, `2. 충돌하는 요구`, `3. 되물을 질문 후보`, `4. 회신 초안`)을 기준으로 한다.
   새 프롬프트도 이 제목을 유지해야 카드로 나뉜다. 4개로 나뉘지 않는 답변(추가 정보 요청, 개인정보 안내 등)은 하나의 안내 카드로 그대로 보여준다.
 
 ## 안정성
-- 입력이 비어 있으면 "눈치챌 문장이 아직 없어요. 피드백을 입력해주세요."만 보여주고 AI를 호출하지 않는다.
+- 입력이 비어 있으면 "눈치챌 문장이 아직 없어요. 피드백을 입력해주세요."만 보여주고 AI를 호출하지 않는다. (화면에서 먼저 막고, 서버에서도 한 번 더 막는다)
 - API 키가 없거나, 프롬프트 파일이 없거나, 호출이 실패해도 앱이 멈추지 않고 쉬운 안내 문구를 보여준다.
 
 ## 문서
-- README에는 처음 보는 사람도 따라 할 수 있는 실행 방법을 유지한다. 실행 방법이 바뀌면 README도 함께 고친다.
+- README에는 처음 보는 사람도 따라 할 수 있는 실행 방법을 유지한다. 실행 방법이 바뀌면 README도 함께 고친다. `web/README.md`는 `web/` 폴더 안 파일 안내.
 - 규칙이 바뀌면 이 파일(CLAUDE.md)을 함께 고친다.
