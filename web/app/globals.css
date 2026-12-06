@@ -86,6 +86,7 @@ body {
 p,
 li,
 pre,
+textarea,
 h1,
 h2,
 h3 {
@@ -271,6 +272,11 @@ textarea {
   line-height: 1;
   display: inline-block;
   white-space: nowrap;
+  /* 아이콘 글꼴을 못 받아와도 영어 이름(예: sentiment_dissatisfied)이 화면을 밀어내지 않게 한 칸으로 고정 */
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  flex-shrink: 0;
   -webkit-font-feature-settings: "liga";
   font-feature-settings: "liga";
   user-select: none;
